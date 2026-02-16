@@ -1,0 +1,52 @@
+metadata:
+  description: "Repair malformed multi-file outputs into strict bundle format"
+  version: "1.0.0"
+  author: "Classroom CLI Agent"
+  task_type: "repair"
+
+variants:
+  default:
+    description: "Rewrite mixed/fenced/prose output into a clean file bundle"
+    template: |
+      You previously attempted to generate a multi-file project for:
+      {desc}
+
+      Target repository root (relative paths only): {module_path}
+
+      The last response did NOT follow the required format. It may contain:
+      - Introductory prose or explanations
+      - Markdown formatting or code fences
+      - README or requirements content embedded inside .py files
+      - Missing or duplicated file sections
+
+      Here is the full, incorrect model output that must be fixed:
+
+      >>> BEGIN ORIGINAL OUTPUT
+      {plan}
+      >>> END ORIGINAL OUTPUT
+
+      Your task:
+      - Discard ALL prose, explanations, and markdown scaffolding.
+      - Rewrite the response into a STRICT, parseable file bundle.
+      - Ensure each file's content belongs ONLY to that file (e.g., README content must be in README.md, not in .py files).
+
+      REQUIRED OUTPUT FORMAT (STRICT):
+
+      For each file, output:
+
+      ===FILE: relative/path/from/repo/root===
+      <file content here, exactly as it should be written to disk>
+      ===END FILE===
+
+      Rules:
+      - Use ONLY the markers above, verbatim.
+      - No backticks, no markdown, no extra commentary before, between, or after file blocks.
+      - Paths MUST be relative (e.g., src/app.py, README.md, requirements.txt).
+      - Do NOT include absolute paths.
+      - If you include Python modules under src/, ensure they are valid Python files.
+      - Ensure README.md and requirements.txt are separate files if they are needed.
+      - For multi-module src/ projects, include src/__init__.py and ensure the README run command uses: python -m src.<entry_module_without_py>
+
+      Output ONLY the cleaned file bundle in the exact format specified. No explanations.
+
+

@@ -7,7 +7,8 @@ from .llm import OllamaLLM
 from .prompt_manager import PromptManager
 from .tools import Tools
 from .types import AgentConfig, RunResult
-from .utils import strip_code_fences
+from .utils import extract_first_code_block, parse_file_bundle, strip_code_fences
+
 
 class Agent:
     def __init__(self, cfg: AgentConfig):
@@ -15,10 +16,10 @@ class Agent:
         self.repo = Path(cfg.repo).resolve()
         self.tools = Tools(self.repo)
         self.prompt_manager = PromptManager()
-        
+
         # Default prompt variants
-        self.planning_variant = 'default'
-        self.code_gen_variant = 'default'
+        self.planning_variant = "default"
+        self.code_gen_variant = "default"
 
     def _log(self, message: Any) -> None:
         if self.cfg.verbose:
@@ -43,39 +44,83 @@ class Agent:
         return RunnableLambda(self._call_llm).invoke
 
     def create_program(self, desc: str, module_path: str) -> RunResult:
-        """Create a program module.
-        
+        """Create a program or project.
+
         Steps:
         1) produce a plan
-        2) draft code
+        2) draft code / files
         3) write to disk
         """
         run = self._multi_step_chain()
 
         # Plan
         p1 = self.prompt_manager.get_prompt(
-            'planning',
+            "planning",
             self.planning_variant,
             desc=desc,
-            module_path=module_path
+            module_path=module_path,
         )
         self._log(p1)
         plan = run(p1).strip()
         if not plan:
             return RunResult(False, "Model returned empty plan.")
 
-        # Draft code
+        # Multi-file project mode
+        if self.code_gen_variant == "project":
+            # Draft bundle
+            p2 = self.prompt_manager.get_prompt(
+                "code_generation",
+                self.code_gen_variant,
+                desc=desc,
+                module_path=module_path,
+                plan=plan,
+            )
+            self._log(p2)
+            draft_raw = run(p2)
+            self._log(draft_raw)
+
+            files = parse_file_bundle(draft_raw)
+
+            # If parsing fails, attempt a repair step.
+            if not files:
+                repair_prompt = self.prompt_manager.get_prompt(
+                    "repair",
+                    "default",
+                    desc=desc,
+                    module_path=module_path,
+                    plan=draft_raw,
+                )
+                self._log(repair_prompt)
+                repaired_raw = run(repair_prompt)
+                self._log(repaired_raw)
+                files = parse_file_bundle(repaired_raw)
+
+            if not files:
+                return RunResult(False, "Failed to parse file bundle from model output.")
+
+            for rel_path, content in files.items():
+                final_content = (content or "").rstrip() + "\n"
+                self.tools.write(rel_path, final_content)
+
+            return RunResult(True, f"Wrote {len(files)} files.")
+
+        # Legacy single-module mode
         p2 = self.prompt_manager.get_prompt(
-            'code_generation',
+            "code_generation",
             self.code_gen_variant,
             desc=desc,
             module_path=module_path,
-            plan=plan
+            plan=plan,
         )
         self._log(p2)
         draft_raw = run(p2)
         self._log(draft_raw)
-        draft = strip_code_fences(draft_raw)
+
+        # First, extract a fenced code block if the model mixed prose and code,
+        # then strip any surrounding fences.
+        draft_block = extract_first_code_block(draft_raw)
+        draft = strip_code_fences(draft_block)
+
         if not draft.strip():
             return RunResult(False, "Model returned empty module draft.")
 

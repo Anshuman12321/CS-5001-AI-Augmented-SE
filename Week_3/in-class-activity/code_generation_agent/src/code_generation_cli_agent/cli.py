@@ -70,13 +70,13 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--module", help="Module path (default: src/main.py)")
     c.add_argument(
         "--planning",
-        choices=['default', 'detailed', 'minimal'],
+        choices=['default', 'detailed', 'minimal', 'project'],
         default='default',
         help="Planning prompt variant"
     )
     c.add_argument(
         "--codegen",
-        choices=['default', 'documented', 'minimal'],
+        choices=['default', 'documented', 'minimal', 'project'],
         default='default',
         help="Code generation prompt variant"
     )

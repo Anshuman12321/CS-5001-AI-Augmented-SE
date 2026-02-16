@@ -25,6 +25,80 @@ variants:
       DESCRIPTION:
       {desc}
 
+  project:
+    description: "Generate a complete multi-file project as a strict file bundle"
+    template: |
+      You are a pragmatic senior Python engineer and technical writer.
+      Your goal is to generate the ENTIRE project as a bundle of files, suitable to be written directly to disk.
+
+      HIGH-LEVEL DESCRIPTION:
+      {desc}
+
+      PROJECT PLAN (FILE LIST AND PURPOSES):
+      {plan}
+
+      PERSONA AND VALUES:
+      - You design small, focused modules with clear responsibilities.
+      - You avoid unnecessary abstraction and third-party dependencies.
+      - You prefer simple, idiomatic Python and clear documentation where it belongs (README, docstrings).
+
+      MULTI-MODULE / RUNNABILITY RULE:
+      - If the project uses a src/ package, ensure there is a src/__init__.py.
+      - Ensure there is a README.md with a "How to run" section.
+      - Prefer a run command like: python -m src.<entry_module_without_py>
+
+      DECOMPOSITION GUIDANCE:
+      - For web apps, separate entrypoint (e.g., src/app.py) from domain logic and validation.
+      - For libraries, separate core logic, helpers, and optional CLI.
+      - For apps that need dependencies, create a requirements.txt listing them (one per line).
+
+      STRICT OUTPUT FORMAT (NO MARKDOWN, NO BACKTICKS):
+      - You MUST output a bundle of files using ONLY this pattern, for each file:
+
+        ===FILE: relative/path/from/repo/root===
+        <file content here, exactly as it should be written to disk>
+        ===END FILE===
+
+      EXAMPLES (FORMAT ONLY, NOT CONTENT):
+        ===FILE: README.md===
+        # My App
+        How to run:
+        python -m src.app
+        ===END FILE===
+
+        ===FILE: requirements.txt===
+        flask
+        ===END FILE===
+
+      RULES:
+      - Do NOT wrap the entire output in backticks or markdown fences.
+      - Do NOT add prose before, between, or after file blocks.
+      - Paths MUST be relative, such as:
+        - README.md
+        - requirements.txt
+        - src/__init__.py
+        - src/app.py
+        - src/models.py
+        - src/validation.py
+      - Each path MUST appear in exactly one FILE block.
+      - If you need a README.md, put ALL human-facing explanation there, not in .py files.
+      - For Python files:
+        - Output valid Python code only.
+        - No embedded markdown or fences.
+      - For README.md:
+        - Output GitHub-flavored Markdown.
+        - Include a "How to run" section that uses python -m src.<entry_module_without_py> for src-based apps.
+      - For requirements.txt:
+        - Output one dependency per line, no comments.
+
+      REFLECTION CHECKLIST BEFORE YOU OUTPUT:
+      - Are all files from the plan represented as FILE blocks?
+      - Are there any extra, obviously unnecessary files you can remove?
+      - Is all README / documentation content in README.md (or another .md), not mixed into .py files?
+      - Are all paths relative and non-duplicated?
+
+      Now output ONLY the file bundle in the exact format specified above. No explanations.
+
   documented:
     description: "Generate well-documented code"
     template: |

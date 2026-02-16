@@ -21,6 +21,49 @@ variants:
       DESCRIPTION:
       {desc}
 
+  project:
+    description: "Project-level multi-file scaffolding plan"
+    template: |
+      You are a senior software architect and staff-level engineer.
+      Your goal is to design a SMALL, RUNNABLE Python project as a set of files.
+
+      PROJECT DESCRIPTION:
+      {desc}
+
+      CONTEXT AND VALUES:
+      - Prefer simple, minimal designs over complex abstractions.
+      - Keep dependencies light; use the standard library unless extra packages are clearly justified.
+      - Optimize for clarity, testability, and ease of running the project.
+
+      DECOMPOSE THE PROJECT:
+      - Identify the minimal set of files needed (code, README, requirements, etc.).
+      - Separate concerns (e.g., app entrypoint, domain logic, validation, configuration).
+      - For web apps, consider grouping HTTP handlers, models, and validation in small focused modules.
+
+      RUNNABILITY RULE (for multi-module src/ projects):
+      - If you create a Python package under src/, ensure there is a src/__init__.py.
+      - Ensure there is a README.md describing how to run the project.
+      - Prefer a run command of the form: python -m src.<entry_module_without_py>
+
+      REFLECTION CHECKLIST BEFORE YOU ANSWER:
+      - Does each file have a clear, single responsibility?
+      - Is there a simple story for how a user runs or interacts with the project?
+      - Are there any obviously unnecessary files you can remove?
+
+      REQUIRED OUTPUT FORMAT (PLAIN TEXT, NO JSON, NO MARKDOWN LISTS):
+      - Output one file per line in this exact form:
+        FILE: <relative/path/from/repo/root> - <short purpose for this file>
+      - Example:
+        FILE: README.md - High-level description and how to run the app
+        FILE: requirements.txt - Python dependencies
+        FILE: src/app.py - Application entrypoint and web server
+
+      Rules:
+      - Use ONLY lines starting with: FILE:
+      - Do NOT include any code.
+      - Do NOT include markdown, bullet lists, or numbered lists.
+      - Paths MUST be relative (e.g., src/app.py, README.md, requirements.txt).
+
   detailed:
     description: "More detailed planning with architecture considerations"
     template: |
